@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>REXA AI</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #0d081c; color: #f5f3ff; margin: 0; padding: 20px; }
+    .box { max-width: 720px; margin: 0 auto; background: #1a1233; border: 1px solid #4c3b82; border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 12px; }
+    input, textarea, button { padding: 10px 12px; border-radius: 10px; border: 1px solid #5b469c; background: #120b26; color: #fff; font-size: 14px; }
+    button { background: #7c3aed; border: none; font-weight: 600; cursor: pointer; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .log { background: #0d081c; padding: 12px; border-radius: 10px; min-height: 160px; white-space: pre-wrap; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h2>REXA AI — Accounts & Chat Vault</h2>
+    <div id="auth-panel">
+      <div class="row">
+        <input id="user" placeholder="Username" />
+        <input id="pass" type="password" placeholder="Password (4+ chars)" />
+        <button id="signup-btn">Sign Up</button>
+        <button id="login-btn">Log In</button>
+      </div>
+    </div>
+    <div id="app-panel" style="display:none;">
+      <div class="row" style="justify-content:space-between;align-items:center;">
+        <div>Signed in as <strong id="me-name"></strong></div>
+        <button id="logout-btn">Log Out</button>
+      </div>
+      <div id="chat-log" class="log"></div>
+      <div class="row">
+        <textarea id="prompt" rows="2" style="flex:1;" placeholder="Write a message to save in your vault..."></textarea>
+        <button id="send-btn">Save</button>
+      </div>
+    </div>
+  </div>
+  <script>
+    let vault = { chats: [{ id: "main", title: "Main", messages: [] }] };
+    async function api(path, opts = {}) {
+      const res = await fetch(path, Object.assign({ credentials: "include", headers: { "Content-Type": "application/json" } }, opts));
+      return { status: res.status, data: await res.json().catch(() => ({})) };
+    }
+    async function refreshMe() {
+      const { data } = await api("/api/auth/me");
+      if (data.authenticated) {
+        document.getElementById("auth-panel").style.display = "none";
+        document.getElementById("app-panel").style.display = "block";
+        document.getElementById("me-name").textContent = "@" + data.username;
+        await loadVault();
+      } else {
+        document.getElementById("auth-panel").style.display = "block";
+        document.getElementById("app-panel").style.display = "none";
+      }
+    }
+    async function loadVault() {
+      const v = await api("/api/vault");
+      if (v.data && v.data.vault && v.data.vault.chats) vault = v.data.vault;
+      renderChat();
+    }
+    function renderChat() {
+      const msgs = vault.chats[0].messages || [];
+      document.getElementById("chat-log").textContent = msgs.map(m => m.role + ": " + m.text).join("\n\n") || "No messages yet.";
+    }
+    async function auth(mode) {
+      const username = document.getElementById("user").value;
+      const password = document.getElementById("pass").value;
+      const r = await api("/api/auth/" + mode, { method: "POST", body: JSON.stringify({ username, password }) });
+      if (r.status >= 400) return alert(r.data.error || "Auth failed");
+      await refreshMe();
+    }
+    document.getElementById("signup-btn").onclick = () => auth("signup");
+    document.getElementById("login-btn").onclick = () => auth("login");
+    document.getElementById("logout-btn").onclick = async () => { await api("/api/auth/logout", { method: "POST" }); refreshMe(); };
+    document.getElementById("send-btn").onclick = async () => {
+      const text = document.getElementById("prompt").value.trim();
+      if (!text) return;
+      document.getElementById("prompt").value = "";
+      vault.chats[0].messages.push({ role: "user", text });
+      renderChat();
+      await api("/api/vault", { method: "PUT", body: JSON.stringify({ vault }) });
+    };
+    refreshMe();
+  </script>
+</body>
+</html>
