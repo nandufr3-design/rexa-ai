@@ -4,6 +4,6 @@
   "compatibility_date": "2026-12-01",
   "assets": { "directory": "./public" },
   "d1_databases": [
-    { "binding": "DB", "database_name": "rexa-db", "database_id": "REPLACE_WITH_D1_ID" }
+    { "binding": "DB", "database_name": "rexa-db", "database_id": "ed6ae3e5-767b-4227-a714-428950015d79" }
   ]
 }
