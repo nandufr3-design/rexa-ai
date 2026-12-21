@@ -1,9 +1,13 @@
 {
   "name": "rexa-ai-edge",
-  "main": "src/index.js",
+  "main": "index.js",
   "compatibility_date": "2026-12-01",
-  "assets": { "directory": "./public" },
+  "assets": { "directory": "." },
   "d1_databases": [
-    { "binding": "DB", "database_name": "rexa-db", "database_id": "ed6ae3e5-767b-4227-a714-428950015d79" }
+    {
+      "binding": "DB",
+      "database_name": "rexa-db",
+      "database_id": "ed6ae3e5-767b-4227-a714-428950015d79"
+    }
   ]
 }
