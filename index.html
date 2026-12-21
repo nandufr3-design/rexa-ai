@@ -2,86 +2,1432 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>REXA AI</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#7c3aed" />
+  <title>REXA AI v14</title>
   <style>
-    body { font-family: system-ui, sans-serif; background: #0d081c; color: #f5f3ff; margin: 0; padding: 20px; }
-    .box { max-width: 720px; margin: 0 auto; background: #1a1233; border: 1px solid #4c3b82; border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 12px; }
-    input, textarea, button { padding: 10px 12px; border-radius: 10px; border: 1px solid #5b469c; background: #120b26; color: #fff; font-size: 14px; }
-    button { background: #7c3aed; border: none; font-weight: 600; cursor: pointer; }
-    .row { display: flex; gap: 8px; flex-wrap: wrap; }
-    .log { background: #0d081c; padding: 12px; border-radius: 10px; min-height: 160px; white-space: pre-wrap; }
+    :root {
+      --bg-1: #0b0717;
+      --bg-2: #190d33;
+      --panel: rgba(24, 15, 48, 0.80);
+      --panel-solid: #160d2d;
+      --border: rgba(196, 181, 253, 0.24);
+      --text: #f5f3ff;
+      --muted: #b8aed9;
+      --accent: #8b5cf6;
+      --accent-2: #c084fc;
+      --user-bubble: linear-gradient(135deg, #6d28d9, #9333ea);
+      --bot-bubble: rgba(35, 22, 70, 0.88);
+      --radius: 16px;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    [data-theme="midnight"] {
+      --bg-1: #060b14;
+      --bg-2: #0f1e36;
+      --panel: rgba(11, 23, 44, 0.84);
+      --panel-solid: #0c182e;
+      --border: rgba(125, 211, 252, 0.24);
+      --text: #f0f9ff;
+      --muted: #94a3b8;
+      --accent: #0284c7;
+      --accent-2: #38bdf8;
+      --user-bubble: linear-gradient(135deg, #0369a1, #0284c7);
+      --bot-bubble: rgba(15, 32, 60, 0.88);
+    }
+
+    [data-theme="aurora"] {
+      --bg-1: #051614;
+      --bg-2: #0d332c;
+      --panel: rgba(9, 36, 31, 0.84);
+      --panel-solid: #0a2621;
+      --border: rgba(110, 231, 183, 0.25);
+      --text: #ecfdf5;
+      --muted: #99f6e4;
+      --accent: #059669;
+      --accent-2: #34d399;
+      --user-bubble: linear-gradient(135deg, #047857, #10b981);
+      --bot-bubble: rgba(14, 48, 42, 0.88);
+    }
+
+    [data-theme="solar"] {
+      --bg-1: #170d04;
+      --bg-2: #361c08;
+      --panel: rgba(38, 20, 8, 0.85);
+      --panel-solid: #241307;
+      --border: rgba(253, 186, 116, 0.26);
+      --text: #fff7ed;
+      --muted: #fed7aa;
+      --accent: #ea580c;
+      --accent-2: #fb923c;
+      --user-bubble: linear-gradient(135deg, #c2410c, #ea580c);
+      --bot-bubble: rgba(54, 29, 12, 0.90);
+    }
+
+    [data-theme="daylight"] {
+      --bg-1: #eef2ff;
+      --bg-2: #e0e7ff;
+      --panel: rgba(255, 255, 255, 0.88);
+      --panel-solid: #ffffff;
+      --border: rgba(79, 70, 229, 0.18);
+      --text: #1e1b4b;
+      --muted: #4f46e5;
+      --accent: #4f46e5;
+      --accent-2: #7c3aed;
+      --user-bubble: linear-gradient(135deg, #4f46e5, #7c3aed);
+      --bot-bubble: rgba(241, 245, 249, 0.96);
+      --shadow: 0 10px 28px rgba(30, 27, 75, 0.12);
+    }
+
+    * { box-sizing: border-box; }
+    html, body, #app {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      width: 100%;
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      color: var(--text);
+      background: radial-gradient(circle at 20% 10%, var(--bg-2), var(--bg-1) 70%);
+      overflow: hidden;
+    }
+
+    .app-shell { display: flex; height: 100%; width: 100%; position: relative; }
+
+    .sidebar {
+      width: 280px;
+      flex-shrink: 0;
+      background: var(--panel);
+      backdrop-filter: blur(18px);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      padding: 12px;
+      gap: 9px;
+      z-index: 40;
+    }
+    @media (max-width: 780px) {
+      .sidebar {
+        position: fixed;
+        top: 0; left: 0; bottom: 0;
+        transform: translateX(-100%);
+        transition: transform 0.2s ease;
+        box-shadow: var(--shadow);
+      }
+      .sidebar.open { transform: translateX(0); }
+    }
+
+    .brand-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .brand-badge { display: flex; align-items: center; gap: 8px; font-weight: 700; letter-spacing: 0.3px; }
+    .brand-logo {
+      width: 32px; height: 32px;
+      border-radius: 10px;
+      background: var(--user-bubble);
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-weight: 800;
+      box-shadow: 0 0 16px rgba(139, 92, 246, 0.45);
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      border-radius: 11px;
+      padding: 8px 11px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-decoration: none;
+      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+    .btn:hover { background: rgba(255, 255, 255, 0.12); border-color: var(--accent-2); }
+    .btn:active { transform: scale(0.98); }
+    .btn.primary { background: var(--user-bubble); border-color: transparent; color: #fff; }
+    .btn.danger {
+      border-color: rgba(248, 113, 113, 0.4);
+      color: #fecaca;
+      background: rgba(127, 29, 29, 0.35);
+    }
+
+    .chat-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; padding-right: 2px; }
+    .chat-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 9px 10px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .chat-item.active {
+      background: rgba(139, 92, 246, 0.22);
+      border-color: var(--border);
+      color: var(--text);
+      font-weight: 600;
+    }
+    .chat-item-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
+
+    .main { flex: 1; display: flex; flex-direction: column; min-width: 0; height: 100%; }
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+      padding: 10px 12px;
+      background: var(--panel);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+      z-index: 30;
+    }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      cursor: pointer;
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #f59e0b; }
+    .dot.ok { background: #10b981; box-shadow: 0 0 8px #10b981; }
+
+    .rexa-select-wrap { position: relative; display: inline-block; }
+    .rexa-select-trigger {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 10px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--panel-solid);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .rexa-select-menu {
+      position: fixed;
+      min-width: 235px;
+      max-width: min(340px, calc(100vw - 20px));
+      background: var(--panel-solid);
+      border: 1px solid var(--accent-2);
+      border-radius: 13px;
+      box-shadow: var(--shadow);
+      padding: 6px;
+      z-index: 9999;
+      overflow-y: auto;
+    }
+    .rexa-select-option {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      padding: 8px 10px;
+      border-radius: 9px;
+      font-size: 12.5px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .rexa-select-option:hover:not(:disabled) { background: rgba(139, 92, 246, 0.24); }
+    .rexa-select-option:disabled { opacity: 0.45; cursor: not-allowed; }
+    .rexa-sub { display: block; font-size: 10.5px; color: var(--muted); }
+
+    .messages { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+    .msg-row { display: flex; flex-direction: column; max-width: min(780px, 92%); gap: 5px; }
+    .msg-row.user { align-self: flex-end; }
+    .msg-row.assistant { align-self: flex-start; }
+    .bubble {
+      padding: 12px 14px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      line-height: 1.5;
+      font-size: 14px;
+      white-space: pre-wrap;
+      word-break: break-word;
+      box-shadow: var(--shadow);
+    }
+    .msg-row.user .bubble { background: var(--user-bubble); color: #fff; border-color: transparent; }
+    .msg-row.assistant .bubble { background: var(--bot-bubble); }
+    .bubble.error {
+      border-color: rgba(248, 113, 113, 0.65);
+      background: rgba(127, 29, 29, 0.45);
+      color: #fee2e2;
+    }
+    .msg-meta { font-size: 11px; color: var(--muted); padding: 0 4px; }
+    .msg-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    .chip-btn {
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .composer-wrap {
+      padding: 10px 12px 14px;
+      background: var(--panel);
+      backdrop-filter: blur(18px);
+      border-top: 1px solid var(--border);
+      overflow: visible;
+      z-index: 35;
+    }
+    .composer {
+      max-width: 920px;
+      margin: 0 auto;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: var(--panel-solid);
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      overflow: visible;
+    }
+    .composer textarea {
+      width: 100%;
+      resize: none;
+      border: none;
+      outline: none;
+      background: transparent;
+      color: var(--text);
+      font-size: 14px;
+      font-family: inherit;
+      min-height: 44px;
+      max-height: 160px;
+    }
+    .composer-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      overflow: visible;
+    }
+
+    .backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 2, 12, 0.76);
+      backdrop-filter: blur(10px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 10000;
+    }
+    .modal {
+      width: min(490px, 100%);
+      max-height: 92vh;
+      overflow-y: auto;
+      background: var(--panel-solid);
+      border: 1px solid var(--accent-2);
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .auth-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+    }
+    .input:focus { border-color: var(--accent-2); }
+
+    .studio-drawer {
+      position: fixed;
+      top: 0; right: 0; bottom: 0;
+      width: min(540px, 100vw);
+      background: var(--panel-solid);
+      border-left: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      z-index: 500;
+      display: flex;
+      flex-direction: column;
+      padding: 14px;
+      gap: 10px;
+    }
+    .studio-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+    .studio-textarea {
+      flex: 1;
+      width: 100%;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(0, 0, 0, 0.25);
+      color: var(--text);
+      padding: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12.5px;
+      resize: none;
+    }
+    .studio-frame { flex: 1; width: 100%; border: 1px solid var(--border); border-radius: 12px; background: #fff; }
+    .welcome {
+      margin: auto;
+      text-align: center;
+      max-width: 560px;
+      padding: 24px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+    .starter-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 8px;
+      width: 100%;
+      margin-top: 6px;
+    }
+    .starter-card {
+      text-align: left;
+      padding: 11px;
+      border-radius: 13px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--text);
+      cursor: pointer;
+    }
+    .guide-box {
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.04);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 13px;
+    }
+    .err-text { color: #fca5a5; font-size: 12.5px; }
+    .muted { color: var(--muted); font-size: 12.5px; }
   </style>
 </head>
 <body>
-  <div class="box">
-    <h2>REXA AI — Accounts & Chat Vault</h2>
-    <div id="auth-panel">
-      <div class="row">
-        <input id="user" placeholder="Username" />
-        <input id="pass" type="password" placeholder="Password (4+ chars)" />
-        <button id="signup-btn">Sign Up</button>
-        <button id="login-btn">Log In</button>
-      </div>
-    </div>
-    <div id="app-panel" style="display:none;">
-      <div class="row" style="justify-content:space-between;align-items:center;">
-        <div>Signed in as <strong id="me-name"></strong></div>
-        <button id="logout-btn">Log Out</button>
-      </div>
-      <div id="chat-log" class="log"></div>
-      <div class="row">
-        <textarea id="prompt" rows="2" style="flex:1;" placeholder="Write a message to save in your vault..."></textarea>
-        <button id="send-btn">Save</button>
-      </div>
-    </div>
-  </div>
+  <div id="app"></div>
+
   <script>
-    let vault = { chats: [{ id: "main", title: "Main", messages: [] }] };
-    async function api(path, opts = {}) {
-      const res = await fetch(path, Object.assign({ credentials: "include", headers: { "Content-Type": "application/json" } }, opts));
-      return { status: res.status, data: await res.json().catch(() => ({})) };
-    }
-    async function refreshMe() {
-      const { data } = await api("/api/auth/me");
-      if (data.authenticated) {
-        document.getElementById("auth-panel").style.display = "none";
-        document.getElementById("app-panel").style.display = "block";
-        document.getElementById("me-name").textContent = "@" + data.username;
-        await loadVault();
-      } else {
-        document.getElementById("auth-panel").style.display = "block";
-        document.getElementById("app-panel").style.display = "none";
+    (function () {
+      const STORAGE_PREFIX = "rexa_ai_v14_";
+      const GOOGLE_AI_STUDIO_URL = "https://aistudio.google.com";
+      const GOOGLE_API_KEY_DOCS_URL = "https://aistudio.google.com/docs/api-key";
+
+      const THEMES = [
+        { id: "gojo", label: "Gojo Violet", swatch: "#8b5cf6" },
+        { id: "midnight", label: "Midnight Glass", swatch: "#0284c7" },
+        { id: "aurora", label: "Aurora Mint", swatch: "#10b981" },
+        { id: "solar", label: "Solar Amber", swatch: "#ea580c" },
+        { id: "daylight", label: "Clean Daylight", swatch: "#4f46e5" },
+      ];
+
+      // REXA-branded model labels backed by real Gemini API model IDs
+      const REXA_MODELS = [
+        { id: "demo", label: "REXA Demo", apiModel: null, demoOnly: true, sub: "Offline preview" },
+        { id: "rexa-4-hydrogen", label: "REXA 4 Hydrogen", apiModel: "gemini-4-hydrogen", sub: "Fast default" },
+        { id: "rexa-3.5-flash-lite", label: "REXA 3.5 Flash-Lite", apiModel: "gemini-3.5-flash-lite", sub: "High-volume fast" },
+        { id: "rexa-3.8-flash", label: "REXA 3.8 Flash", apiModel: "gemini-3.8-flash", sub: "Balanced speed" },
+        { id: "rexa-3.6-flash", label: "REXA 3.6 Flash", apiModel: "gemini-3.6-flash", sub: "Flash fallback" },
+        { id: "rexa-4-neon", label: "REXA 4 Neon", apiModel: "gemini-4-neon", sub: "Frontier coding" },
+        { id: "rexa-4-carbon", label: "REXA 4 Carbon", apiModel: "gemini-4-carbon", sub: "Deep reasoning" },
+      ];
+
+      const FALLBACK_API_MODELS = [
+        "gemini-4-hydrogen",
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash",
+        "gemini-3.6-flash",
+      ];
+
+      const LANGUAGES = [
+        { id: "auto", label: "Auto / Match User", instruction: "Respond in the same language as the user's message." },
+        { id: "en", label: "English", instruction: "Always reply in clear English." },
+        { id: "hinglish", label: "Hinglish", instruction: "Reply in natural, friendly Hinglish (Hindi written in Latin script)." },
+        { id: "hi", label: "हिन्दी (Hindi)", instruction: "Always reply in natural Hindi (Devanagari script)." },
+        { id: "es", label: "Español", instruction: "Always reply in Spanish." },
+        { id: "fr", label: "Français", instruction: "Always reply in French." },
+        { id: "ja", label: "日本語", instruction: "Always reply in Japanese." },
+        { id: "ko", label: "한국어", instruction: "Always reply in Korean." },
+        { id: "de", label: "Deutsch", instruction: "Always reply in German." },
+        { id: "ar", label: "العربية", instruction: "Always reply in Arabic." },
+      ];
+
+      const TONES = [
+        { id: "balanced", label: "Balanced", instruction: "Keep tone clear, concise, and helpful." },
+        { id: "concise", label: "Ultra Short", instruction: "Be extremely brief and direct." },
+        { id: "detailed", label: "Deep Dive", instruction: "Give thorough step-by-step explanations with examples." },
+        { id: "casual", label: "Gamer / Casual", instruction: "Use a friendly, energetic, gamer-savvy tone." },
+      ];
+
+      const GEMS = [
+        { id: "assistant", label: "REXA Assistant", prompt: "You are REXA AI, a sharp, helpful assistant." },
+        { id: "coder", label: "Luau & Web Coder", prompt: "You are an expert Luau, Python, React, and single-file HTML engineer." },
+        { id: "tutor", label: "Exam Tutor", prompt: "Explain concepts simply with bullet points and quick examples." },
+        { id: "writer", label: "Script & Hook Writer", prompt: "Craft punchy YouTube intros, titles, and Hinglish comedy scripts." },
+      ];
+
+      // In-memory-only session API key (NEVER persisted in accounts, vaults, or exports)
+      let SESSION_API_KEY = "";
+
+      const memStore = {};
+      let storageMode = "checking";
+
+      function readWindowNameMirror() {
+        try {
+          if (!window.name || !window.name.startsWith("REXA_MIRROR_")) return {};
+          return JSON.parse(window.name.slice("REXA_MIRROR_".length)) || {};
+        } catch (_) { return {}; }
       }
-    }
-    async function loadVault() {
-      const v = await api("/api/vault");
-      if (v.data && v.data.vault && v.data.vault.chats) vault = v.data.vault;
-      renderChat();
-    }
-    function renderChat() {
-      const msgs = vault.chats[0].messages || [];
-      document.getElementById("chat-log").textContent = msgs.map(m => m.role + ": " + m.text).join("\n\n") || "No messages yet.";
-    }
-    async function auth(mode) {
-      const username = document.getElementById("user").value;
-      const password = document.getElementById("pass").value;
-      const r = await api("/api/auth/" + mode, { method: "POST", body: JSON.stringify({ username, password }) });
-      if (r.status >= 400) return alert(r.data.error || "Auth failed");
-      await refreshMe();
-    }
-    document.getElementById("signup-btn").onclick = () => auth("signup");
-    document.getElementById("login-btn").onclick = () => auth("login");
-    document.getElementById("logout-btn").onclick = async () => { await api("/api/auth/logout", { method: "POST" }); refreshMe(); };
-    document.getElementById("send-btn").onclick = async () => {
-      const text = document.getElementById("prompt").value.trim();
-      if (!text) return;
-      document.getElementById("prompt").value = "";
-      vault.chats[0].messages.push({ role: "user", text });
-      renderChat();
-      await api("/api/vault", { method: "PUT", body: JSON.stringify({ vault }) });
-    };
-    refreshMe();
+
+      function writeWindowNameMirror(fullKey, val) {
+        try {
+          const cur = readWindowNameMirror();
+          cur[fullKey] = val;
+          const serialized = "REXA_MIRROR_" + JSON.stringify(cur);
+          if (serialized.length < 400000) window.name = serialized;
+        } catch (_) {}
+      }
+
+      function deleteWindowNameMirror(fullKey) {
+        try {
+          const cur = readWindowNameMirror();
+          delete cur[fullKey];
+          window.name = Object.keys(cur).length ? ("REXA_MIRROR_" + JSON.stringify(cur)) : "";
+        } catch (_) {}
+      }
+
+      function openRexaDb() {
+        return new Promise((resolve) => {
+          try {
+            if (!window.indexedDB) return resolve(null);
+            const req = window.indexedDB.open("rexa_ai_db_v14", 1);
+            req.onupgradeneeded = () => {
+              const db = req.result;
+              if (!db.objectStoreNames.contains("kv")) db.createObjectStore("kv");
+            };
+            req.onsuccess = () => resolve(req.result);
+            req.onerror = () => resolve(null);
+          } catch (_) { resolve(null); }
+        });
+      }
+
+      async function idbGetAll() {
+        const db = await openRexaDb();
+        if (!db) return {};
+        return new Promise((resolve) => {
+          try {
+            const tx = db.transaction("kv", "readonly");
+            const store = tx.objectStore("kv");
+            const out = {};
+            const curReq = store.openCursor();
+            curReq.onsuccess = () => {
+              const cursor = curReq.result;
+              if (cursor) {
+                out[cursor.key] = cursor.value;
+                cursor.continue();
+              } else {
+                resolve(out);
+              }
+            };
+            curReq.onerror = () => resolve({});
+          } catch (_) { resolve({}); }
+        });
+      }
+
+      async function idbSet(fullKey, val) {
+        const db = await openRexaDb();
+        if (!db) return;
+        try {
+          const tx = db.transaction("kv", "readwrite");
+          tx.objectStore("kv").put(val, fullKey);
+        } catch (_) {}
+      }
+
+      async function idbDel(fullKey) {
+        const db = await openRexaDb();
+        if (!db) return;
+        try {
+          const tx = db.transaction("kv", "readwrite");
+          tx.objectStore("kv").delete(fullKey);
+        } catch (_) {}
+      }
+
+      function safeGet(key) {
+        const fullKey = STORAGE_PREFIX + key;
+        try {
+          const v = window.localStorage.getItem(fullKey);
+          if (v !== null) {
+            memStore[fullKey] = v;
+            storageMode = "localStorage";
+            return v;
+          }
+        } catch (_) {}
+        if (Object.prototype.hasOwnProperty.call(memStore, fullKey)) return memStore[fullKey];
+        const wn = readWindowNameMirror();
+        if (Object.prototype.hasOwnProperty.call(wn, fullKey)) return wn[fullKey];
+        return null;
+      }
+
+      function safeSet(key, val) {
+        const fullKey = STORAGE_PREFIX + key;
+        memStore[fullKey] = val;
+        writeWindowNameMirror(fullKey, val);
+        idbSet(fullKey, val);
+        try {
+          window.localStorage.setItem(fullKey, val);
+          const probe = window.localStorage.getItem(fullKey);
+          if (probe === val) {
+            storageMode = "localStorage";
+            return true;
+          }
+        } catch (_) {}
+                storageMode = "fallback-memory/idb";
+        return false;
+      }
+
+      function safeDel(key) {
+        const fullKey = STORAGE_PREFIX + key;
+        delete memStore[fullKey];
+        deleteWindowNameMirror(fullKey);
+        idbDel(fullKey);
+        try { window.localStorage.removeItem(fullKey); } catch (_) {}
+      }
+      function makeId() { return Math.random().toString(36).slice(2, 10); }
+
+      async function hashPassword(username, password) {
+        const enc = new TextEncoder();
+        const data = enc.encode(String(username).toLowerCase().trim() + "::" + String(password));
+        if (window.crypto && window.crypto.subtle) {
+          const buf = await window.crypto.subtle.digest("SHA-256", data);
+          return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
+        }
+        let h = 2166136261;
+        for (let i = 0; i < data.length; i++) {
+          h ^= data[i];
+          h = Math.imul(h, 16777619);
+        }
+        return "fnv_" + (h >>> 0).toString(16);
+      }
+
+      function loadAccounts() {
+        const raw = safeGet("accounts");
+        if (!raw) return {};
+        try { return JSON.parse(raw) || {}; } catch (_) { return {}; }
+      }
+      function saveAccounts(accounts) {
+        return safeSet("accounts", JSON.stringify(accounts));
+      }
+
+      function defaultVault(username) {
+        return {
+          username,
+          theme: "gojo",
+          model: "demo",
+          language: "auto",
+          tone: "balanced",
+          gem: "assistant",
+          chats: [{ id: makeId(), title: "New Chat", messages: [] }],
+          activeChatId: null,
+          studio: {
+            "index.html": "<h1>REXA Studio</h1>\n<p>Edit tabs and preview live.</p>",
+            "style.css": "body { font-family: sans-serif; padding: 24px; color: #312e81; }",
+            "app.js": "console.log('REXA Studio ready');",
+          },
+        };
+      }
+
+      window.addEventListener("error", (e) => console.error("REXA error:", e.error || e.message));
+      window.addEventListener("unhandledrejection", (e) => console.error("REXA rejection:", e.reason));
+
+      const root = document.getElementById("app");
+      let storageBlocked = false;
+      const accountsInit = loadAccounts();
+      const existingUsers = Object.keys(accountsInit);
+      const savedSessionKey = (safeGet("session_user") || "").trim().toLowerCase();
+      const restoredAccount = savedSessionKey && accountsInit[savedSessionKey] ? accountsInit[savedSessionKey] : null;
+
+      let state = {
+        authMode: existingUsers.length > 0 ? "login" : "signup",
+        authUser: restoredAccount ? restoredAccount.username : (existingUsers[0] || ""),
+        authError: "",
+        loggedInUser: restoredAccount ? restoredAccount.username : "",
+        vault: null,
+        apiConnected: false,
+        showApiModal: false,
+        showSidebar: false,
+        showStudio: false,
+        studioTab: "index.html",
+        studioView: "code",
+        searchQuery: "",
+        sending: false,
+        statusText: "",
+        abortController: null,
+        openSelectId: null,
+        selectRect: null,
+        composerText: "",
+        toast: "",
+      };
+
+      function loadVault(username) {
+        const raw = safeGet("vault_" + encodeURIComponent(username.toLowerCase()));
+        let parsed = null;
+        if (raw) { try { parsed = JSON.parse(raw); } catch (_) { parsed = null; } }
+        const base = defaultVault(username);
+        const vault = Object.assign({}, base, parsed || {}, {
+          username,
+          chats: Array.isArray(parsed && parsed.chats) && parsed.chats.length ? parsed.chats : base.chats,
+          studio: Object.assign({}, base.studio, (parsed && parsed.studio) || {}),
+        });
+        if (!vault.activeChatId || !vault.chats.some((c) => c.id === vault.activeChatId)) {
+          vault.activeChatId = vault.chats[0].id;
+        }
+        if (!state.apiConnected) vault.model = "demo";
+        return vault;
+      }
+
+      function persistVault() {
+        if (!state.vault) return;
+        const ok = safeSet("vault_" + encodeURIComponent(state.vault.username.toLowerCase()), JSON.stringify(state.vault));
+        if (!ok) storageBlocked = true;
+      }
+
+      if (state.loggedInUser) {
+        state.vault = loadVault(state.loggedInUser);
+      }
+
+      function setToast(msg) {
+        state.toast = msg;
+        render();
+        clearTimeout(setToast._t);
+        setToast._t = setTimeout(() => { state.toast = ""; render(); }, 2400);
+      }
+
+      function normalizeUsername(rawUser) {
+        return String(rawUser || "").trim().replace(/\s+/g, " ").toLowerCase();
+      }
+
+      function accountExists(rawUser) {
+        const key = normalizeUsername(rawUser);
+        if (!key) return false;
+        const accounts = loadAccounts();
+        if (accounts[key]) return true;
+        return safeGet("vault_" + encodeURIComponent(key)) !== null;
+      }
+
+      async function handleAuthSubmit(mode, rawUser, rawPass) {
+        const user = String(rawUser || "").trim().replace(/\s+/g, " ");
+        const pass = String(rawPass || "");
+        if (!user) { state.authError = "Please enter a username."; render(); return; }
+        if (pass.length < 4) { state.authError = "Password must be at least 4 characters."; render(); return; }
+
+        const key = normalizeUsername(user);
+        const accounts = loadAccounts();
+        const pwHash = await hashPassword(key, pass);
+
+        if (mode === "signup") {
+          if (accountExists(user)) {
+            state.authError = 'Username "' + user + '" is already taken. Switch to Log In with your password.';
+            state.authMode = "login";
+            render();
+            return;
+          }
+          accounts[key] = { username: user, hash: pwHash, createdAt: Date.now() };
+          const savedAcc = saveAccounts(accounts);
+          const initialVault = defaultVault(user);
+          initialVault.activeChatId = initialVault.chats[0].id;
+          const savedVault = safeSet("vault_" + encodeURIComponent(key), JSON.stringify(initialVault));
+          const savedSession = safeSet("session_user", key);
+          if (!savedAcc || !savedVault || !savedSession) storageBlocked = true;
+          state.loggedInUser = user;
+          state.vault = initialVault;
+          state.authError = "";
+          state.showSidebar = false;
+          render();
+        } else {
+          const acc = accounts[key];
+          if (!acc || acc.hash !== pwHash) {
+            state.authError = acc ? "Wrong password for this username." : "No account found with that username. Sign up first.";
+            render();
+            return;
+          }
+          if (!safeSet("session_user", key)) storageBlocked = true;
+          state.loggedInUser = acc.username || user;
+          state.vault = loadVault(state.loggedInUser);
+          persistVault();
+          state.authError = "";
+          state.showSidebar = false;
+          render();
+        }
+      }
+
+      function logout() {
+        persistVault();
+        safeDel("session_user");
+        state.loggedInUser = "";
+        state.vault = null;
+        state.openSelectId = null;
+        state.authMode = "login";
+        state.authError = "";
+        render();
+      }
+
+      function setApiKey(key) {
+        const trimmed = String(key || "").trim();
+        SESSION_API_KEY = trimmed;
+        state.apiConnected = trimmed.length > 0;
+        if (state.vault) {
+          if (state.apiConnected && state.vault.model === "demo") {
+            state.vault.model = "rexa-4-hydrogen";
+          } else if (!state.apiConnected) {
+            state.vault.model = "demo";
+          }
+          persistVault();
+        }
+        state.showApiModal = false;
+        setToast(state.apiConnected ? "Session API connected (memory only)" : "Session API cleared");
+        render();
+      }
+
+      function exportHtmlFile() {
+        const docHtml = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+        const blob = new Blob([docHtml], { type: "text/html;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "rexa-ai-v14.html";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+        setToast("Exported rexa-ai-v14.html");
+      }
+
+      function exportChatJson() {
+        const chat = getActiveChat();
+        if (!chat) return;
+        const blob = new Blob([JSON.stringify(chat, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = (chat.title || "rexa-chat").replace(/[^a-z0-9-_]/gi, "_") + ".json";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+        setToast("Exported chat JSON");
+      }
+
+      function getActiveChat() {
+        if (!state.vault) return null;
+        return state.vault.chats.find((c) => c.id === state.vault.activeChatId) || state.vault.chats[0];
+      }
+
+      function resolveModelEntry(modelId) {
+        return REXA_MODELS.find((m) => m.id === modelId) || REXA_MODELS[1];
+      }
+
+      function buildSystemPrompt() {
+        const gem = GEMS.find((g) => g.id === state.vault.gem) || GEMS[0];
+        const lang = LANGUAGES.find((l) => l.id === state.vault.language) || LANGUAGES[0];
+        const tone = TONES.find((t) => t.id === state.vault.tone) || TONES[0];
+        return [gem.prompt, lang.instruction, tone.instruction].join(" ");
+      }
+
+      function sanitizeContents(messages, latestPrompt) {
+        const mapped = (messages || [])
+          .filter((m) => m && !m.pending && !m.isError && !m.isDemo && String(m.text || "").trim().length > 0)
+          .map((m) => ({
+            role: m.role === "user" ? "user" : "model",
+            parts: [{ text: String(m.text) }],
+          }));
+
+        const merged = [];
+        for (const item of mapped) {
+          const prev = merged[merged.length - 1];
+          if (prev && prev.role === item.role) {
+            prev.parts[0].text += "\n\n" + item.parts[0].text;
+          } else {
+            merged.push({ role: item.role, parts: [{ text: item.parts[0].text }] });
+          }
+        }
+        while (merged.length > 0 && merged[0].role === "model") merged.shift();
+        while (merged.length > 0 && merged[merged.length - 1].role === "model") merged.pop();
+
+        if (merged.length > 0 && merged[merged.length - 1].role === "user") {
+          merged[merged.length - 1].parts[0].text = String(latestPrompt);
+        } else {
+          merged.push({ role: "user", parts: [{ text: String(latestPrompt) }] });
+        }
+        return merged;
+      }
+
+      async function callRexaBackend(contents, systemInstruction, signal) {
+        const entry = resolveModelEntry(state.vault.model);
+        const primaryApiModel = entry.apiModel || "gemini-4-hydrogen";
+        const chain = [primaryApiModel, ...FALLBACK_API_MODELS.filter((m) => m !== primaryApiModel)];
+        let lastErr = null;
+
+        for (let i = 0; i < chain.length; i++) {
+          const apiModel = chain[i];
+          const rexaLabel = (REXA_MODELS.find((m) => m.apiModel === apiModel) || {}).label || apiModel;
+          if (i > 0) {
+            state.statusText = "Routing via " + rexaLabel + "...";
+            render();
+            await new Promise((r) => setTimeout(r, 850));
+          }
+          const url = "https://generativelanguage.googleapis.com/v1beta/models/" +
+            encodeURIComponent(apiModel) + ":generateContent";
+
+          for (let attempt = 0; attempt < 2; attempt++) {
+            const res = await fetch(url, {
+              method: "POST",
+              signal,
+              headers: {
+                "Content-Type": "application/json",
+                "x-goog-api-key": SESSION_API_KEY,
+              },
+              body: JSON.stringify({
+                systemInstruction: { parts: [{ text: systemInstruction }] },
+                contents,
+                generationConfig: { temperature: 0.7, maxOutputTokens: 1400 },
+              }),
+            });
+
+            if (res.ok) {
+              const data = await res.json();
+              const text = data && data.candidates && data.candidates[0] &&
+                data.candidates[0].content && data.candidates[0].content.parts
+                ? data.candidates[0].content.parts.map((p) => p.text || "").join("")
+                : "";
+              return { text: text || "(Empty response)", tag: rexaLabel };
+            }
+
+            const errText = await res.text();
+            lastErr = "API " + res.status + ": " + errText;
+            if (res.status === 503 || res.status === 429) {
+              await new Promise((r) => setTimeout(r, 1050));
+              continue;
+            }
+            throw new Error(lastErr);
+          }
+        }
+        throw new Error(lastErr || "All REXA backend routes busy (503).");
+      }
+
+      async function sendMessage(overrideText) {
+        const chat = getActiveChat();
+        if (!chat || !state.vault || state.sending) return;
+        const rawPrompt = String(overrideText !== undefined ? overrideText : state.composerText).trim();
+        if (!rawPrompt) return;
+
+        if (rawPrompt === "/clear") {
+          chat.messages = [];
+          chat.title = "New Chat";
+          state.composerText = "";
+          persistVault();
+          setToast("Chat cleared");
+          render();
+          return;
+        }
+        if (rawPrompt === "/export") {
+          state.composerText = "";
+          exportChatJson();
+          return;
+        }
+        if (rawPrompt === "/help") {
+          state.composerText = "";
+          chat.messages.push(
+            { id: makeId(), role: "user", text: "/help" },
+            { id: makeId(), role: "assistant", text: "Commands: /clear (wipe chat), /export (download JSON), /help (show commands).", tag: "REXA System", isDemo: true }
+          );
+          persistVault();
+          render();
+          return;
+        }
+
+        if (overrideText === undefined) state.composerText = "";
+        if (chat.title === "New Chat") chat.title = rawPrompt.slice(0, 32);
+
+        const pendingId = makeId();
+        chat.messages.push(
+          { id: makeId(), role: "user", text: rawPrompt },
+          { id: pendingId, role: "assistant", text: "REXA is thinking...", pending: true }
+        );
+        persistVault();
+
+        state.sending = true;
+        state.statusText = "Thinking...";
+        const controller = new AbortController();
+        state.abortController = controller;
+        const timeoutId = setTimeout(() => controller.abort(), 25000);
+        render();
+
+        try {
+          let replyText = "";
+          let tag = "REXA Demo";
+          let isDemo = true;
+
+          if (state.apiConnected && SESSION_API_KEY && state.vault.model !== "demo") {
+            const contents = sanitizeContents(chat.messages.slice(0, -1), rawPrompt);
+            const out = await callRexaBackend(contents, buildSystemPrompt(), controller.signal);
+            replyText = out.text;
+            tag = out.tag;
+            isDemo = false;
+          } else {
+            replyText = '[REXA Demo] You said: "' + rawPrompt + '"\n\nTap API Status at top to open the Google AI Studio key guide & connect.';
+          }
+
+          const idx = chat.messages.findIndex((m) => m.id === pendingId);
+          if (idx !== -1) {
+            chat.messages[idx] = { id: pendingId, role: "assistant", text: replyText, tag, isDemo };
+          }
+        } catch (err) {
+          const idx = chat.messages.findIndex((m) => m.id === pendingId);
+          const msg = err && err.name === "AbortError"
+            ? "Request timed out after 25s."
+            : String((err && err.message) || err || "Unknown error");
+          if (idx !== -1) {
+            chat.messages[idx] = { id: pendingId, role: "assistant", text: msg, isError: true };
+          }
+        } finally {
+          clearTimeout(timeoutId);
+          state.sending = false;
+          state.statusText = "";
+          state.abortController = null;
+          persistVault();
+          render();
+        }
+      }
+
+      function escapeHtml(s) {
+        return String(s || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function renderSelect(id, options, value, label) {
+        const current = options.find((o) => o.id === value) || options[0];
+        const isOpen = state.openSelectId === id;
+        let menuHtml = "";
+        if (isOpen && state.selectRect) {
+          const r = state.selectRect;
+          const spaceBelow = window.innerHeight - r.bottom;
+          const openUp = spaceBelow < 230 && r.top > 230;
+          const maxH = Math.max(120, Math.min(300, openUp ? r.top - 16 : spaceBelow - 16));
+          const style = openUp
+            ? `left:${Math.max(8, Math.min(r.left, window.innerWidth - 250))}px;bottom:${window.innerHeight - r.top + 6}px;max-height:${maxH}px;`
+            : `left:${Math.max(8, Math.min(r.left, window.innerWidth - 250))}px;top:${r.bottom + 6}px;max-height:${maxH}px;`;
+          menuHtml = `<div class="rexa-select-menu" style="${style}">` +
+            options.map((o) => {
+              const locked = Boolean(o.requiresApi && !state.apiConnected);
+              const active = o.id === value;
+              return `<button type="button" class="rexa-select-option" data-select-pick="${id}" data-option-id="${escapeHtml(o.id)}" ${locked ? "disabled" : ""}>` +
+                `<span>${o.swatch ? `<span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${o.swatch};margin-right:6px;"></span>` : ""}` +
+                `<span>${escapeHtml(o.label)}</span>${o.sub ? `<span class="rexa-sub">${escapeHtml(o.sub)}</span>` : ""}</span>` +
+                `<span>${locked ? "🔒" : active ? "✓" : ""}</span></button>`;
+            }).join("") + `</div>`;
+        }
+        return `<div class="rexa-select-wrap">` +
+          `<button type="button" class="rexa-select-trigger" data-select-trigger="${id}" aria-label="${escapeHtml(label)}">` +
+          `${current.swatch ? `<span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${current.swatch};"></span>` : ""}` +
+          `<span>${escapeHtml(current.label)}</span><span>▾</span></button>` + menuHtml + `</div>`;
+      }
+
+      function render() {
+        const themeId = (state.vault && state.vault.theme) || "gojo";
+        document.documentElement.setAttribute("data-theme", themeId);
+
+        if (!state.loggedInUser || !state.vault) {
+          const isSignup = state.authMode === "signup";
+          root.innerHTML = `
+            <div class="backdrop">
+              <form class="modal" id="auth-form">
+                <div class="brand-badge">
+                  <div class="brand-logo">R</div>
+                  <div>
+                    <div style="font-size:17px;">REXA AI v14</div>
+                    <div class="muted">${isSignup ? "Create an account to save your chats" : "Log in to unlock your saved chats"}</div>
+                  </div>
+                </div>
+                <div class="auth-tabs">
+                  <button type="button" class="btn ${!isSignup ? "primary" : ""}" id="tab-login">Log In</button>
+                  <button type="button" class="btn ${isSignup ? "primary" : ""}" id="tab-signup">Sign Up</button>
+                </div>
+                <input class="input" id="auth-user" type="text" value="${escapeHtml(state.authUser)}" placeholder="Username" required />
+                <div class="muted" id="auth-user-hint">${isSignup && state.authUser.trim() ? (accountExists(state.authUser) ? '⚠️ Username already taken — switch to Log In' : '✓ Username available') : ''}</div>
+                <input class="input" id="auth-pass" type="password" placeholder="Password (min 4 chars)" required />
+                ${state.authError ? `<div class="err-text">${escapeHtml(state.authError)}</div>` : ""}
+                <button type="submit" class="btn primary">${isSignup ? "Sign Up & Save Vault" : "Log In"}</button>
+                <div style="text-align:center;" class="muted">
+                  ${isSignup
+                    ? `Already have an account? <button type="button" class="chip-btn" id="switch-to-login">Log in</button>`
+                    : `Don't have an account? <button type="button" class="chip-btn" id="switch-to-signup">Sign up</button>`}
+                </div>
+                <div style="text-align:center;" class="muted">Storage: ${escapeHtml(storageMode)} • ${Object.keys(loadAccounts()).length} saved account(s)</div>
+              </form>
+            </div>`;
+          document.getElementById("tab-login").onclick = () => { state.authMode = "login"; state.authError = ""; render(); };
+          document.getElementById("tab-signup").onclick = () => { state.authMode = "signup"; state.authError = ""; render(); };
+          const sLogin = document.getElementById("switch-to-login");
+          if (sLogin) sLogin.onclick = () => { state.authMode = "login"; state.authError = ""; render(); };
+          const sSignup = document.getElementById("switch-to-signup");
+          if (sSignup) sSignup.onclick = () => { state.authMode = "signup"; state.authError = ""; render(); };
+          const authUserInp = document.getElementById("auth-user");
+          authUserInp.oninput = () => {
+            state.authUser = authUserInp.value;
+            const hint = document.getElementById("auth-user-hint");
+            if (hint && state.authMode === "signup") {
+              const t = state.authUser.trim();
+              hint.textContent = !t ? "" : (accountExists(t) ? "⚠️ Username already taken — switch to Log In" : "✓ Username available");
+            }
+          };
+          document.getElementById("auth-form").onsubmit = (e) => {
+            e.preventDefault();
+            state.authUser = authUserInp.value;
+            handleAuthSubmit(state.authMode, state.authUser, document.getElementById("auth-pass").value);
+          };
+          return;
+        }
+
+        const chat = getActiveChat();
+        const filteredChats = state.vault.chats.filter((c) => {
+          if (!state.searchQuery.trim()) return true;
+          const q = state.searchQuery.toLowerCase();
+          return (c.title || "").toLowerCase().includes(q) ||
+            (c.messages || []).some((m) => (m.text || "").toLowerCase().includes(q));
+        });
+        const modelOptions = REXA_MODELS.map((m) => Object.assign({}, m, { requiresApi: !m.demoOnly }));
+        const studioDoc = `<!DOCTYPE html><html><head><style>${state.vault.studio["style.css"] || ""}</style></head><body>${state.vault.studio["index.html"] || ""}<script>${state.vault.studio["app.js"] || ""}<\/script></body></html>`;
+
+        root.innerHTML = `
+          <div class="app-shell">
+            <aside class="sidebar ${state.showSidebar ? "open" : ""}">
+              <div class="brand-row">
+                <div class="brand-badge"><div class="brand-logo">R</div><span>REXA AI</span></div>
+                <button type="button" class="btn" id="close-sidebar">✕</button>
+              </div>
+              <button type="button" class="btn primary" id="new-chat-btn">+ New Chat</button>
+              <input class="input" id="chat-search" type="text" value="${escapeHtml(state.searchQuery)}" placeholder="Search chats..." style="padding:7px 10px;font-size:12.5px;" />
+              <div class="chat-list">
+                ${filteredChats.map((c) => `
+                  <div class="chat-item ${c.id === chat.id ? "active" : ""}" data-chat-id="${c.id}">
+                    <span class="chat-item-title">${escapeHtml(c.title || "New Chat")}</span>
+                  </div>`).join("")}
+              </div>
+              <button type="button" class="btn" id="export-json-btn">Export Chat JSON</button>
+              <button type="button" class="btn" id="export-btn">⬇ Export HTML</button>
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+                <span class="muted">@${escapeHtml(state.vault.username)}</span>
+                <button type="button" class="btn" id="logout-btn">Log Out</button>
+              </div>
+            </aside>
+
+            <div class="main">
+              <div class="topbar">
+                <button type="button" class="btn" id="menu-btn">☰</button>
+                ${renderSelect("model", modelOptions, state.vault.model, "Model")}
+                ${renderSelect("language", LANGUAGES, state.vault.language, "Language")}
+                ${renderSelect("theme", THEMES, state.vault.theme, "Theme")}
+                <button type="button" class="status-pill" id="api-pill">
+                  <span class="dot ${state.apiConnected ? "ok" : ""}"></span>
+                  <span>${state.apiConnected ? "API Connected" : "Get API / Demo"}</span>
+                </button>
+                <button type="button" class="btn" id="studio-btn">Studio</button>
+                ${state.toast ? `<span class="muted">${escapeHtml(state.toast)}</span>` : ""}
+              </div>
+
+              <div class="messages" id="messages-list">
+                ${chat.messages.length === 0 ? `
+                  <div class="welcome">
+                    <div class="brand-logo" style="width:48px;height:48px;font-size:20px;">R</div>
+                    <h2 style="margin:0;">Hello, ${escapeHtml(state.vault.username)}</h2>
+                    <div class="muted">Account vault saved • REXA models • Multi-language • Auto fallback</div>
+                    <div class="starter-grid">
+                      <button type="button" class="starter-card" data-starter="Give me a clean single-file Lua UI script"><strong>Lua UI</strong><div class="muted">Single-script setup</div></button>
+                      <button type="button" class="starter-card" data-starter="Explain exponents with 3 quick examples"><strong>Math Help</strong><div class="muted">Fast exam revision</div></button>
+                      <button type="button" class="starter-card" data-starter="Write a short Hinglish comedy intro for a gaming video"><strong>Hinglish Intro</strong><div class="muted">Creator hook</div></button>
+                    </div>
+                  </div>` : chat.messages.map((m) => `
+                  <div class="msg-row ${m.role}">
+                    ${m.tag && !m.pending ? `<div class="msg-meta">${escapeHtml(m.tag)}</div>` : ""}
+                    <div class="bubble ${m.isError ? "error" : ""}">${escapeHtml(m.text)}${m.pending && state.statusText ? ` (${escapeHtml(state.statusText)})` : ""}</div>
+                    ${!m.pending ? `
+                      <div class="msg-actions">
+                        <button type="button" class="chip-btn" data-copy="${escapeHtml(m.text)}">Copy</button>
+                        ${m.role === "assistant" && typeof speechSynthesis !== "undefined" ? `<button type="button" class="chip-btn" data-speak="${escapeHtml(m.text)}">Speak</button>` : ""}
+                      </div>` : ""}
+                  </div>`).join("")}
+              </div>
+
+              <div class="composer-wrap">
+                <div class="composer">
+                  <textarea id="composer-input" placeholder="Ask REXA AI anything... (/help, /clear, /export)">${escapeHtml(state.composerText)}</textarea>
+                  <div class="composer-bar">
+                    <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                      ${renderSelect("gem", GEMS, state.vault.gem, "Gem")}
+                      ${renderSelect("tone", TONES, state.vault.tone, "Tone")}
+                    </div>
+                    <div style="display:flex;gap:8px;">
+                      ${state.sending ? `<button type="button" class="btn danger" id="stop-btn">■ Stop</button>` : ""}
+                      <button type="button" class="btn primary" id="send-btn" ${state.sending ? "disabled" : ""}>Send ➤</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          ${state.showStudio ? `
+            <div class="studio-drawer">
+              <div class="brand-row">
+                <strong>REXA Studio</strong>
+                <div style="display:flex;gap:6px;">
+                  <button type="button" class="btn" id="studio-view-btn">${state.studioView === "code" ? "Preview" : "Code"}</button>
+                  <button type="button" class="btn" id="studio-close-btn">✕</button>
+                </div>
+              </div>
+              <div class="studio-tabs">
+                ${["index.html", "style.css", "app.js"].map((f) => `<button type="button" class="btn ${state.studioTab === f ? "primary" : ""}" data-studio-tab="${f}">${f}</button>`).join("")}
+              </div>
+              ${state.studioView === "code"
+                ? `<textarea class="studio-textarea" id="studio-editor">${escapeHtml(state.vault.studio[state.studioTab] || "")}</textarea>`
+                : `<iframe class="studio-frame" sandbox="allow-scripts" srcdoc="${escapeHtml(studioDoc)}"></iframe>`}
+            </div>` : ""}
+
+          ${state.showApiModal ? `
+            <div class="backdrop" id="api-backdrop">
+              <form class="modal" id="api-form">
+                <div class="brand-row">
+                  <strong>Session API Key (Memory Only)</strong>
+                  <button type="button" class="btn" id="api-close-x">✕</button>
+                </div>
+                <div class="guide-box">
+                  <div><strong>How to get your API key:</strong></div>
+                  <div>1. Open Google AI Studio and sign in with your Google account.</div>
+                  <div>2. Go to <strong>API Keys</strong> → <strong>Create API key</strong> and copy it.</div>
+                  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px;">
+                    <a class="btn primary" href="${GOOGLE_AI_STUDIO_URL}" target="_blank" rel="noopener noreferrer">Open Google AI Studio ↗</a>
+                    <a class="btn" href="${GOOGLE_API_KEY_DOCS_URL}" target="_blank" rel="noopener noreferrer">Key Docs ↗</a>
+                  </div>
+                </div>
+                <input class="input" id="api-key-input" type="password" value="${escapeHtml(SESSION_API_KEY)}" placeholder="Paste your Gemini API key here" />
+                <div class="muted">Never saved in your account password, vault, or exported HTML.</div>
+                <div style="display:flex;gap:8px;justify-content:flex-end;">
+                  <button type="button" class="btn" id="api-clear-btn">Clear</button>
+                  <button type="button" class="btn" id="api-cancel-btn">Cancel</button>
+                  <button type="submit" class="btn primary">Connect</button>
+                </div>
+              </form>
+            </div>` : ""}
+
+          ${storageBlocked ? `<div style="position:fixed;bottom:8px;left:8px;font-size:11px;opacity:0.75;">Session-only storage active</div>` : ""}
+        `;
+
+        bindEvents();
+        const list = document.getElementById("messages-list");
+        if (list) list.scrollTop = list.scrollHeight;
+      }
+
+      function bindEvents() {
+        document.querySelectorAll("[data-select-trigger]").forEach((btn) => {
+          btn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            const id = btn.getAttribute("data-select-trigger");
+            if (state.openSelectId === id) { state.openSelectId = null; state.selectRect = null; }
+            else { state.openSelectId = id; state.selectRect = btn.getBoundingClientRect(); }
+            render();
+          });
+        });
+
+        document.querySelectorAll("[data-select-pick]").forEach((opt) => {
+          opt.addEventListener("click", (e) => {
+            e.stopPropagation();
+            const selId = opt.getAttribute("data-select-pick");
+            const val = opt.getAttribute("data-option-id");
+            if (selId === "model") state.vault.model = val;
+            if (selId === "language") state.vault.language = val;
+            if (selId === "theme") state.vault.theme = val;
+            if (selId === "gem") state.vault.gem = val;
+            if (selId === "tone") state.vault.tone = val;
+            state.openSelectId = null;
+            state.selectRect = null;
+            persistVault();
+            render();
+          });
+        });
+
+        const menuBtn = document.getElementById("menu-btn");
+        if (menuBtn) menuBtn.onclick = () => { state.showSidebar = !state.showSidebar; render(); };
+        const closeSide = document.getElementById("close-sidebar");
+        if (closeSide) closeSide.onclick = () => { state.showSidebar = false; render(); };
+
+        const searchInp = document.getElementById("chat-search");
+        if (searchInp) searchInp.oninput = () => { state.searchQuery = searchInp.value; render(); };
+
+        const newChat = document.getElementById("new-chat-btn");
+        if (newChat) newChat.onclick = () => {
+          const c = { id: makeId(), title: "New Chat", messages: [] };
+          state.vault.chats.unshift(c);
+          state.vault.activeChatId = c.id;
+          persistVault();
+          render();
+        };
+
+        document.querySelectorAll("[data-chat-id]").forEach((el) => {
+          el.onclick = () => {
+            state.vault.activeChatId = el.getAttribute("data-chat-id");
+            state.showSidebar = false;
+            persistVault();
+            render();
+          };
+        });
+
+        const expJson = document.getElementById("export-json-btn");
+        if (expJson) expJson.onclick = exportChatJson;
+        const expBtn = document.getElementById("export-btn");
+        if (expBtn) expBtn.onclick = exportHtmlFile;
+        const logoutBtn = document.getElementById("logout-btn");
+        if (logoutBtn) logoutBtn.onclick = logout;
+
+        const apiPill = document.getElementById("api-pill");
+        if (apiPill) apiPill.onclick = () => { state.showApiModal = true; render(); };
+
+        const apiForm = document.getElementById("api-form");
+        if (apiForm) apiForm.onsubmit = (e) => {
+          e.preventDefault();
+          setApiKey(document.getElementById("api-key-input").value);
+        };
+        const apiClear = document.getElementById("api-clear-btn");
+        if (apiClear) apiClear.onclick = () => setApiKey("");
+        const apiCancel = document.getElementById("api-cancel-btn");
+        if (apiCancel) apiCancel.onclick = () => { state.showApiModal = false; render(); };
+        const apiCloseX = document.getElementById("api-close-x");
+        if (apiCloseX) apiCloseX.onclick = () => { state.showApiModal = false; render(); };
+
+        const studioBtn = document.getElementById("studio-btn");
+        if (studioBtn) studioBtn.onclick = () => { state.showStudio = !state.showStudio; render(); };
+        const studioClose = document.getElementById("studio-close-btn");
+        if (studioClose) studioClose.onclick = () => { state.showStudio = false; render(); };
+        const studioView = document.getElementById("studio-view-btn");
+        if (studioView) studioView.onclick = () => {
+          state.studioView = state.studioView === "code" ? "preview" : "code";
+          render();
+        };
+        document.querySelectorAll("[data-studio-tab]").forEach((t) => {
+          t.onclick = () => { state.studioTab = t.getAttribute("data-studio-tab"); render(); };
+        });
+        const editor = document.getElementById("studio-editor");
+        if (editor) editor.oninput = () => {
+          state.vault.studio[state.studioTab] = editor.value;
+          persistVault();
+        };
+
+        const comp = document.getElementById("composer-input");
+        if (comp) {
+          comp.oninput = () => { state.composerText = comp.value; };
+          comp.onkeydown = (e) => {
+            if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+          };
+        }
+        const sendBtn = document.getElementById("send-btn");
+        if (sendBtn) sendBtn.onclick = () => sendMessage();
+
+        const stopBtn = document.getElementById("stop-btn");
+        if (stopBtn) stopBtn.onclick = () => { if (state.abortController) state.abortController.abort(); };
+
+        document.querySelectorAll("[data-starter]").forEach((el) => {
+          el.onclick = () => sendMessage(el.getAttribute("data-starter"));
+        });
+
+        document.querySelectorAll("[data-copy]").forEach((el) => {
+          el.onclick = () => {
+            const txt = el.getAttribute("data-copy") || "";
+            if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).catch(() => {});
+            setToast("Copied");
+          };
+        });
+
+        document.querySelectorAll("[data-speak]").forEach((el) => {
+          el.onclick = () => {
+            try {
+              speechSynthesis.cancel();
+              const u = new SpeechSynthesisUtterance(el.getAttribute("data-speak") || "");
+              speechSynthesis.speak(u);
+            } catch (_) {}
+          };
+        });
+      }
+
+      document.addEventListener("click", (e) => {
+        if (state.openSelectId && !e.target.closest(".rexa-select-wrap") && !e.target.closest(".rexa-select-menu")) {
+          state.openSelectId = null;
+          state.selectRect = null;
+          render();
+        }
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          if (state.openSelectId) { state.openSelectId = null; state.selectRect = null; render(); }
+          else if (state.showApiModal) { state.showApiModal = false; render(); }
+          else if (state.showStudio) { state.showStudio = false; render(); }
+        }
+      });
+
+      (async function hydrateFromIdb() {
+        const rows = await idbGetAll();
+        let changed = false;
+        for (const [fullKey, val] of Object.entries(rows)) {
+          if (!fullKey.startsWith(STORAGE_PREFIX)) continue;
+          const shortKey = fullKey.slice(STORAGE_PREFIX.length);
+          if (safeGet(shortKey) === null && typeof val === "string") {
+            memStore[fullKey] = val;
+            try { window.localStorage.setItem(fullKey, val); } catch (_) {}
+            changed = true;
+          }
+        }
+        if (changed) {
+          const accs = loadAccounts();
+          const keys = Object.keys(accs);
+          const sess = (safeGet("session_user") || "").trim().toLowerCase();
+          if (sess && accs[sess]) {
+            state.loggedInUser = accs[sess].username;
+            state.vault = loadVault(state.loggedInUser);
+          } else if (keys.length > 0) {
+            state.authMode = "login";
+            state.authUser = accs[keys[0]].username || keys[0];
+          }
+          render();
+        }
+      })();
+
+      render();
+    })();
   </script>
 </body>
 </html>
